@@ -355,10 +355,10 @@ button,input,select{font:inherit}
   <!-- شاشة 4: حجوزاتي المحفوظة -->
   <section id="view_bookings" class="app-card hidden">
     <div class="section-head">
-      <h2 id="lblSavedHead">🧾 حجوزاتي وروابطي المحفوظة</h2>
+      <h2 id="lblSavedHead">🧾 اختياراتي وروابطي المحفوظة</h2>
       <button type="button" class="geo-btn" onclick="clearSavedBookings()">مسح السجل</button>
     </div>
-    <div id="savedList" style="font-size:.78rem;color:var(--text-secondary)">لا توجد حجوزات محفوظة بعد.</div>
+    <div id="savedList" style="font-size:.78rem;color:var(--text-secondary)">لا توجد اختيارات محفوظة بعد.</div>
   </section>
 
   <!-- لوحة النتائج الفورية -->
@@ -384,7 +384,7 @@ button,input,select{font:inherit}
     <span class="ico">🔗</span><span id="tNavMitgo">Mitgo والشركاء</span>
   </button>
   <button type="button" class="nav-tab" id="nav_bookings" onclick="switchView('bookings')">
-    <span class="ico">🧾</span><span id="tNavSaved">حجوزاتي</span>
+    <span class="ico">🧾</span><span id="tNavSaved">اختياراتي</span>
   </button>
 </nav>
 
@@ -526,7 +526,7 @@ function renderSavedList(){
   const list = JSON.parse(localStorage.getItem("vayora_app_records") || "[]");
   $("savedList").innerHTML = list.length
     ? list.map(x => `<div class="offer-card" style="margin-bottom:8px"><strong>#${x.id} · ${x.title}</strong><span>${x.detail} · ${x.time}</span></div>`).join("")
-    : "لا توجد حجوزات محفوظة بعد.";
+    : "لا توجد اختيارات محفوظة بعد.";
 }
 function clearSavedBookings(){
   localStorage.removeItem("vayora_app_records");
@@ -544,7 +544,7 @@ function showOffers(title, offers, btnText, purple){
       </div>
       <button type="button" class="mini-action-btn ${purple ? 'purple' : ''}" onclick="confirmOffer(${idx})">${btnText}</button>
     </div>
-  `).join("");
+  `).join("") + `<div style="grid-column:1/-1;font-size:.7rem;color:var(--text-secondary);margin-top:6px">⚠️ العروض والأسعار هنا إرشادية وليست أسعارًا حية، ولا يتم أي حجز من هذه الصفحة. أكمل الحجز الفعلي عبر مواقع الشركاء.</div>`;
   window._currentOffers = offers;
   $("resultsCard").classList.remove("hidden");
   $("resultsCard").scrollIntoView({behavior:"smooth", block:"nearest"});
@@ -553,7 +553,7 @@ function showOffers(title, offers, btnText, purple){
 function confirmOffer(idx){
   const o = window._currentOffers[idx];
   const refId = saveRecord(o.title, `${o.sub} · ${o.price}`);
-  $("toastBanner").textContent = `✓ تم تأكيد العملية برقم #${refId} وحفظها في تبويب «حجوزاتي»`;
+  $("toastBanner").textContent = `✓ تم حفظ اختيارك برقم #${refId} في تبويب «اختياراتي». هذا العرض إرشادي ولم يتم أي حجز فعلي.`;
   $("toastBanner").classList.remove("hidden");
 }
 
@@ -566,7 +566,7 @@ function runFlightSearch(){
     {title:`Vayora Direct · ${from.code} → ${to.code}`, sub:"مباشر · 09:30 صباحاً", price:fmtPrice(base * 0.95)},
     {title:`SkyLine Express · ${from.code} → ${to.code}`, sub:"توقف واحد · 15:10 ظهراً", price:fmtPrice(base * 0.84)},
     {title:`AuraWings Flex · ${from.code} → ${to.code}`, sub:"مرن + حقيبة 30 كغ", price:fmtPrice(base * 1.12)}
-  ], "احجز الآن", false);
+  ], "حفظ الاختيار", false);
 }
 
 function runHotelSearch(){
@@ -577,7 +577,7 @@ function runHotelSearch(){
     {title:`Vayora Grand Hotel ${city}`, sub:"إلغاء مجاني · إفطار مشمول", price:fmtPrice(hb * 1.15)},
     {title:`${city} Central Suites`, sub:"وسط المدينة · تقييم 9.1", price:fmtPrice(hb * 0.90)},
     {title:`${city} Marina Resort`, sub:"إطلالة بانورامية", price:fmtPrice(hb * 1.35)}
-  ], "حجز الفندق", false);
+  ], "حفظ الاختيار", false);
 }
 
 function runActivities(){
@@ -585,19 +585,30 @@ function runActivities(){
   showOffers(`🎟️ أنشطة Klook في ${city}`, [
     {title:`بطاقة معالم ${city} السريعة`, sub:"تذكرة فورية على الهاتف", price:fmtPrice(48)},
     {title:`جولة بحرية وعشاء في ${city}`, sub:"شامل النقل من الفندق", price:fmtPrice(65)}
-  ], "حجز النشاط", false);
+  ], "حفظ الاختيار", false);
 }
 
 function runAirHelp(){
   showOffers("⚖️ فحص تعويض AirHelp", [
     {title:"تأخر الرحلة أكثر من 3 ساعات", sub:"تعويض يصل حتى 600€", price:fmtPrice(650)},
     {title:"إلغاء الرحلة المفاجئ", sub:"استرداد + تعويض إضافي", price:fmtPrice(440)}
-  ], "بدء المطالبة", false);
+  ], "حفظ الاختيار", false);
 }
 
+// ضع هنا رابط إحالة Mitgo الحقيقي الخاص بك (يبدأ بـ https://)
+const MITGO_REF_URL = "";
+
 function copyMitgoRef(type){
+  if(!MITGO_REF_URL){
+    $("resultsTitle").textContent = "🔗 رابط إحالة Mitgo";
+    $("resultsGrid").innerHTML = "";
+    $("toastBanner").textContent = "لم يُضبط رابط الإحالة بعد. أضف رابطك في المتغير MITGO_REF_URL داخل الكود.";
+    $("toastBanner").classList.remove("hidden");
+    $("resultsCard").classList.remove("hidden");
+    return;
+  }
   const to = findAp($("destInp").value);
-  const url = `https://mitgo.vayora-app.local/r?ref=vayora_${type}_${to.code.toLowerCase()}`;
+  const url = MITGO_REF_URL;
   if(navigator.clipboard) navigator.clipboard.writeText(url).catch(()=>{});
   const refId = saveRecord("رابط إحالة Mitgo", url);
   $("resultsTitle").textContent = "🔗 رابط إحالة Mitgo جاهز";
@@ -617,7 +628,7 @@ function setLang(l){
   $("tNavFlight").textContent = l === "ar" ? "الطيران" : "Flights";
   $("tNavHotel").textContent = l === "ar" ? "الفنادق" : "Hotels";
   $("tNavMitgo").textContent = l === "ar" ? "Mitgo والشركاء" : "Mitgo & Partners";
-  $("tNavSaved").textContent = l === "ar" ? "حجوزاتي" : "My Bookings";
+  $("tNavSaved").textContent = l === "ar" ? "اختياراتي" : "My Picks";
   renderAll();
 }
 
